@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\ProductIndexRequest;
 use App\Http\Resources\ProductResource;
 use App\Models\Product;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 class ProductController extends Controller
 {
@@ -35,25 +36,39 @@ class ProductController extends Controller
             $query->where('price', '<=', $v['max_price']);
         }
 
-        if ($request->boolean('in_stock')) {
-            // stock_quantity kosong berarti stok tidak dibatasi.
-            $query->where(fn ($q) => $q->whereNull('stock_quantity')->orWhere('stock_quantity', '>', 0));
-        }
-
         if ($request->boolean('featured')) {
             $query->where('is_featured', true);
         }
 
         match ($v['sort'] ?? 'default') {
-            'latest' => $query->latest()->orderByDesc('id'),
+            'latest' => $query->orderByDesc('published_at')->orderByDesc('id'),
             'name' => $query->orderBy('name'),
             'price_asc' => $query->orderBy('price')->orderBy('name'),
             'price_desc' => $query->orderByDesc('price')->orderBy('name'),
             default => $query->orderBy('sort_order')->orderBy('name'),
         };
 
+        $perPage = (int) ($v['per_page'] ?? 12);
+
+        if ($request->boolean('in_stock')) {
+            $page = max(1, (int) ($v['page'] ?? 1));
+            $ready = $query->get()
+                ->filter(fn (Product $product): bool => $product->hasReadyStock())
+                ->values();
+
+            $paginator = new LengthAwarePaginator(
+                $ready->forPage($page, $perPage)->values(),
+                $ready->count(),
+                $perPage,
+                $page,
+                ['path' => $request->url(), 'query' => $request->query()]
+            );
+
+            return ProductResource::collection($paginator);
+        }
+
         return ProductResource::collection(
-            $query->paginate($v['per_page'] ?? 12)->withQueryString()
+            $query->paginate($perPage)->withQueryString()
         );
     }
 

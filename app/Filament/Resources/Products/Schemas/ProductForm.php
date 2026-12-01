@@ -23,7 +23,7 @@ class ProductForm
                 ->numeric()
                 ->integer()
                 ->minValue(0)
-                ->default(0)
+                ->nullable()
                 ->placeholder('-'),
             StockTable::SIZES
         );
@@ -33,7 +33,6 @@ class ProductForm
                 TextInput::make('slug')
                     ->label('Slug URL')
                     ->prefix('/shop/')
-                    ->helperText('Isi hanya bagian akhirnya, contoh: kaos-distro.')
                     ->alphaDash()
                     ->required()
                     ->unique(ignoreRecord: true),
@@ -52,12 +51,11 @@ class ProductForm
                     ->minValue(0)
                     ->prefix('Rp'),
                 TextInput::make('compare_at_price')
-                    ->label('Harga normal sebelum promo')
+                    ->label('Harga sebelum promo')
                     ->numeric()
                     ->minValue(0)
                     ->gt('price')
-                    ->prefix('Rp')
-                    ->helperText('Kosongkan jika produk tidak sedang promo.'),
+                    ->prefix('Rp'),
                 TextInput::make('stock_label')
                     ->label('Label stok')
                     ->required()
@@ -65,7 +63,7 @@ class ProductForm
 
                 Repeater::make('stock_table')
                     ->label('Warna, foto, dan stok')
-                    ->helperText('Buat satu kartu untuk setiap warna. Angka 0 berarti habis; kosongkan ukuran yang tidak dijual.')
+                    ->helperText('0 = habis; kosongkan ukuran yang tidak dijual.')
                     ->schema([
                         Grid::make([
                             'default' => 1,
@@ -122,22 +120,34 @@ class ProductForm
                     ->label('Material')
                     ->required(),
                 FileUpload::make('image')
-                    ->label('Foto produk')
+                    ->label('Foto produk utama')
                     ->disk('public')
                     ->directory('products')
                     ->image()
                     ->imageEditor()
+                    ->maxSize(5120)
+                    ->columnSpanFull(),
+                FileUpload::make('gallery')
+                    ->label('Galeri foto produk')
+                    ->helperText('Unggah beberapa foto produk; geser untuk mengurutkan.')
+                    ->disk('public')
+                    ->directory('products/gallery')
+                    ->image()
+                    ->multiple()
+                    ->reorderable()
+                    ->appendFiles()
+                    ->panelLayout('grid')
+                    ->maxFiles(10)
+                    ->maxSize(5120)
                     ->columnSpanFull(),
                 Toggle::make('is_featured')
-                    ->label('Tampilkan di koleksi unggulan')
+                    ->label('Koleksi unggulan')
                     ->default(false),
                 Toggle::make('is_active')
                     ->label('Dipublikasikan')
-                    ->helperText('Nonaktifkan untuk menyimpan sebagai draf. Produk yang dipublikasikan wajib memiliki foto pada setiap warna.')
                     ->default(false),
                 Toggle::make('is_preorder')
-                    ->label('Aktifkan informasi Pre-order')
-                    ->helperText('Hanya berlaku pada varian dengan stok 0 dan tidak membuat varian dapat dibeli.')
+                    ->label('Info Pre-order')
                     ->default(false),
                 TextInput::make('sort_order')
                     ->label('Urutan tampil')

@@ -10,7 +10,6 @@
           Lanjut belanja
         </a>
         <h1 class="mt-3 font-serif text-4xl tracking-[-0.03em] text-ink sm:text-6xl">Keranjang belanja</h1>
-        <p class="mt-3 max-w-xl text-sm leading-6 text-stone">Periksa produk dan lengkapi data pemesan sebelum melanjutkan melalui WhatsApp.</p>
       </div>
 
       <div class="flex items-center gap-4 text-sm sm:pb-1 sm:text-right">
@@ -30,10 +29,9 @@
 
     <div x-show="$store.cart.items.length === 0" class="mt-10 grid overflow-hidden border border-mist bg-paper md:grid-cols-12">
       <div class="flex flex-col justify-center px-6 py-14 sm:px-12 md:col-span-7 lg:px-16">
-        <p class="eyebrow">Keranjang kosong</p>
-        <h2 class="mt-4 max-w-xl font-serif text-4xl leading-tight tracking-[-0.03em] text-ink sm:text-5xl">Temukan pilihan yang terasa tepat.</h2>
-        <p class="mt-5 max-w-md text-sm leading-7 text-stone">Jelajahi koleksi CALMATS, pilih warna dan ukuran, lalu produkmu akan tersimpan di sini.</p>
-        <a href="{{ route('shop') }}" class="btn btn-accent mt-8 w-fit">Lihat koleksi</a>
+        <h2 class="max-w-xl font-serif text-4xl leading-tight tracking-[-0.03em] text-ink sm:text-5xl">Keranjang masih kosong.</h2>
+        <p class="mt-4 max-w-md text-sm leading-6 text-stone">Pilih produk dari katalog untuk mulai memesan.</p>
+        <a href="{{ route('shop') }}" class="btn btn-accent mt-7 w-fit">Lihat koleksi</a>
       </div>
       <div class="relative min-h-[320px] border-t border-mist md:col-span-5 md:border-l md:border-t-0">
         <x-img class="h-full min-h-[320px] w-full" :priority="true" src="images/calmats/collection-01/oversized-tee-front.jpg" alt="Kaus oversized CALMATS tampak depan" label="Foto editorial belum tersedia" />
@@ -43,8 +41,7 @@
     <div x-show="$store.cart.items.length > 0" x-cloak class="mt-10 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_25rem] lg:gap-10">
       <section class="border border-mist bg-surface" aria-labelledby="cart-items-heading">
         <div class="border-b border-mist px-5 py-4 sm:px-7">
-          <p class="eyebrow">Pilihanmu</p>
-          <h2 id="cart-items-heading" class="mt-1 font-serif text-2xl sm:text-3xl">Produk di keranjang</h2>
+          <h2 id="cart-items-heading" class="font-serif text-2xl sm:text-3xl">Produk di keranjang</h2>
         </div>
 
         <div class="divide-y divide-mist">
@@ -74,7 +71,7 @@
                       :id="`qty-${item.slug}-${item.color}-${item.size}`"
                       type="number"
                       min="1"
-                      :max="item.stock ?? 20"
+                      :max="Math.min(item.stock ?? 20, 20)"
                       :value="item.quantity"
                       :aria-label="`Jumlah ${item.name}`"
                       x-on:change="$store.cart.update(item.slug, item.size, item.color, $event.target.value); $event.target.value = item.quantity"
@@ -83,7 +80,7 @@
                     <button
                       type="button"
                       class="grid h-11 place-items-center text-base transition-colors hover:bg-paper disabled:opacity-30"
-                      :disabled="item.quantity >= (item.stock ?? 20)"
+                      :disabled="item.quantity >= Math.min(item.stock ?? 20, 20)"
                       :aria-label="`Tambah jumlah ${item.name}`"
                       x-on:click="$store.cart.update(item.slug, item.size, item.color, item.quantity + 1)"
                     >+</button>
@@ -109,32 +106,25 @@
           </template>
         </div>
 
-        <div class="flex flex-wrap items-center justify-between gap-4 border-t border-mist bg-paper px-5 py-4 text-xs sm:px-7">
+        <div class="border-t border-mist bg-paper px-5 py-4 text-xs sm:px-7">
           <a href="{{ route('shop') }}" class="inline-flex min-h-11 items-center font-semibold uppercase tracking-[0.12em] text-ink transition-colors hover:text-accent">&larr; Tambah produk lain</a>
-          <p class="text-stone">Harga pengiriman dikonfirmasi melalui WhatsApp.</p>
         </div>
       </section>
 
       <aside class="h-fit border border-ink bg-ink p-6 text-surface sm:p-8 lg:sticky lg:top-28">
         <div class="flex items-start justify-between gap-5">
-          <div>
-            <p class="text-[0.65rem] font-semibold uppercase tracking-[0.18em] text-paper/65">Ringkasan pesanan</p>
-            <h2 class="mt-2 font-serif text-3xl">Checkout</h2>
-          </div>
+          <h2 class="font-serif text-3xl">Checkout</h2>
           <span class="text-xs uppercase tracking-[0.14em] text-paper/65 tabular-nums"><span x-text="$store.cart.count"></span> item</span>
         </div>
 
         <dl class="mt-6 space-y-3 text-sm tabular-nums">
           <div class="flex justify-between gap-5"><dt class="text-paper/70">Subtotal</dt><dd x-text="format($store.cart.total)"></dd></div>
-          <div class="flex justify-between gap-5"><dt class="text-paper/70">Pengiriman</dt><dd class="text-right">Dikonfirmasi nanti</dd></div>
+          <div class="flex justify-between gap-5"><dt class="text-paper/70">Pengiriman</dt><dd class="text-right">Dikonfirmasi via WhatsApp</dd></div>
           <div class="flex justify-between gap-5 border-t border-paper/20 pt-4 text-base font-semibold"><dt>Total sementara</dt><dd x-text="format($store.cart.total)"></dd></div>
         </dl>
 
         <form class="mt-6 border-t border-paper/20 pt-6" x-on:submit.prevent="handoff">
-          <div>
-            <p class="text-xs font-semibold uppercase tracking-[0.16em] text-paper/70">Data pemesan</p>
-            <p class="mt-1.5 text-xs leading-5 text-paper/65">Digunakan untuk konfirmasi pesanan dan pengiriman.</p>
-          </div>
+          <p class="text-xs font-semibold uppercase tracking-[0.16em] text-paper/70">Data pemesan</p>
 
           <div class="mt-5 space-y-4">
             <label class="block">
@@ -143,7 +133,7 @@
             </label>
             <label class="block">
               <span class="mb-1.5 block text-xs uppercase tracking-[0.12em] text-paper/85">Nomor WhatsApp</span>
-              <input x-model.trim="customer.phone" required type="tel" inputmode="tel" autocomplete="tel" placeholder="08xxxxxxxxxx" class="h-11 w-full rounded-[2px] border border-paper/25 bg-paper/10 px-3.5 text-sm text-paper placeholder:text-paper/45 focus:border-paper/70">
+              <input x-model.trim="customer.phone" required minlength="8" maxlength="20" pattern="[0-9+\s\-()]{8,20}" title="Masukkan nomor WhatsApp yang valid (minimal 8 digit)" type="tel" inputmode="tel" autocomplete="tel" placeholder="08xxxxxxxxxx" class="h-11 w-full rounded-[2px] border border-paper/25 bg-paper/10 px-3.5 text-sm text-paper placeholder:text-paper/45 focus:border-paper/70">
             </label>
             <label class="block">
               <span class="mb-1.5 block text-xs uppercase tracking-[0.12em] text-paper/85">Alamat pengiriman</span>
@@ -154,7 +144,7 @@
           <button type="submit" class="btn btn-accent mt-6 w-full disabled:cursor-wait disabled:opacity-60" :disabled="validating">
             <span x-text="validating ? 'Memeriksa harga & stok...' : @js($whatsappUrl ? 'Pesan via WhatsApp' : 'Salin ringkasan pesanan')"></span>
           </button>
-          <p class="mt-4 text-xs leading-5 text-paper/65">Kamu masih dapat memeriksa isi pesan sebelum mengirimkannya kepada admin CALMATS.</p>
+          <p class="mt-3 text-xs text-paper/65">Pesan dapat diperiksa sebelum dikirim.</p>
           <p x-show="handoffNotice" x-cloak x-text="handoffNotice" class="mt-4 border border-paper/20 bg-paper/10 px-4 py-3 text-xs leading-5 text-paper" role="status"></p>
           <button x-show="canRetryWhatsapp" x-cloak type="button" x-on:click="handoff()" class="mt-3 min-h-11 w-full text-center text-xs font-semibold uppercase tracking-[0.12em] text-paper underline underline-offset-4">Coba buka WhatsApp lagi</button>
         </form>

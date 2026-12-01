@@ -4,6 +4,8 @@ namespace Database\Seeders;
 
 use App\Models\Product;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class ProductSeeder extends Seeder
@@ -12,10 +14,25 @@ class ProductSeeder extends Seeder
     {
         $allSizes = ['S', 'M', 'L', 'XL', 'XXL', 'XXXL'];
 
+        $seedImages = [
+            'black' => ['public/images/calmats/collection-01/oversized-tee-front.jpg', 'products/colors/seed-black.jpg'],
+            'white' => ['public/images/calmats/collection-01/flatlay-01.jpg', 'products/colors/seed-white.jpg'],
+            'navy' => ['public/images/calmats/collection-01/night-ride.jpg', 'products/colors/seed-navy.jpg'],
+            'back' => ['public/images/calmats/collection-01/oversized-tee-back.jpg', 'products/gallery/seed-back.jpg'],
+            'detail' => ['public/images/calmats/collection-01/atelier-print-detail.jpg', 'products/gallery/seed-detail.jpg'],
+        ];
+
+        foreach ($seedImages as [$sourceRel, $dest]) {
+            $source = base_path($sourceRel);
+            if (File::exists($source) && Storage::disk('public')->missing($dest)) {
+                Storage::disk('public')->put($dest, File::get($source));
+            }
+        }
+
         $colors = [
-            ['name' => 'Hitam', 'hex' => '#191613'],
-            ['name' => 'Putih', 'hex' => '#FFFFFF'],
-            ['name' => 'Navy', 'hex' => '#1F2A44'],
+            ['name' => 'Hitam', 'hex' => '#191613', 'image' => $seedImages['black'][1]],
+            ['name' => 'Putih', 'hex' => '#FFFFFF', 'image' => $seedImages['white'][1]],
+            ['name' => 'Navy', 'hex' => '#1F2A44', 'image' => $seedImages['navy'][1]],
         ];
 
         // [nama, kategori, harga, harga normal, material, unggulan, ukuran yang dijual]
@@ -33,7 +50,7 @@ class ProductSeeder extends Seeder
 
             foreach ($colors as $color) {
                 foreach ($sizes as $size) {
-                    $variants[] = ['size' => $size, 'color' => $color['name'], 'stock' => random_int(0, 20)];
+                    $variants[] = ['size' => $size, 'color' => $color['name'], 'stock' => random_int(1, 20)];
                 }
             }
 
@@ -51,9 +68,11 @@ class ProductSeeder extends Seeder
                     'variant_stock' => $variants,
                     'description' => "{$name} dengan bahan {$material}, nyaman dipakai sehari-hari.",
                     'material' => $material,
-                    'image' => null,
+                    'image' => $seedImages['black'][1],
+                    'gallery' => [$seedImages['back'][1], $seedImages['detail'][1]],
                     'is_featured' => $featured,
                     'is_active' => true,
+                    'published_at' => now(),
                     'sort_order' => $i + 1,
                 ]
             );

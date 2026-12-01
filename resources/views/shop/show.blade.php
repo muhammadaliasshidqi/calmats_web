@@ -16,6 +16,21 @@
     ])
     ->values()
     ->all();
+  $slides = collect($product->gallerySlides())
+    ->map(function (array $slide): array {
+      $path = $slide['path'];
+      $url = str_starts_with($path, 'http://') || str_starts_with($path, 'https://') || str_starts_with($path, '/')
+        ? $path
+        : (str_starts_with($path, 'images/') ? '/'.$path : '/storage/'.$path);
+
+      return [
+        'path' => $path,
+        'url' => $url,
+        'label' => $slide['label'],
+      ];
+    })
+    ->values()
+    ->all();
   $isPromo = filled($product->compare_at_price) && $product->compare_at_price > $product->price;
   $discount = $isPromo ? (int) round((1 - ($product->price / $product->compare_at_price)) * 100) : 0;
   $isSoldOut = $product->isSoldOut();
@@ -39,6 +54,9 @@
         quantity: 1,
         colors: @js($colors),
         variants: @js($variantStock),
+        slides: @js($slides),
+        activeSlide: 0,
+        touchStartX: null,
         isPreorder: @js($product->is_preorder),
         fallbackImage: @js($product->image),
         fallbackStock: @js($product->stock_quantity),
@@ -46,15 +64,42 @@
         added: false,
         adding: false,
         variantNotice: '',
-        selectedImage() {
-          if (!this.color) return this.fallbackImage;
-          return this.colors.find((item) => item.name === this.color)?.image || this.fallbackImage;
+        slideCount() {
+          return this.slides.length;
         },
-        selectedImageUrl() {
-          const value = this.selectedImage();
-          if (!value) return '';
-          if (value.startsWith('http://') || value.startsWith('https://') || value.startsWith('/')) return value;
-          return value.startsWith('images/') ? `/${value}` : `/storage/${value}`;
+        currentSlide() {
+          return this.slides[this.activeSlide] ?? null;
+        },
+        prevSlide() {
+          if (this.slideCount() <= 1) return;
+          this.activeSlide = (this.activeSlide - 1 + this.slideCount()) % this.slideCount();
+          this.imageOk = true;
+        },
+        nextSlide() {
+          if (this.slideCount() <= 1) return;
+          this.activeSlide = (this.activeSlide + 1) % this.slideCount();
+          this.imageOk = true;
+        },
+        goToSlide(index) {
+          if (index < 0 || index >= this.slideCount()) return;
+          this.activeSlide = index;
+          this.imageOk = true;
+        },
+        jumpToPath(path) {
+          if (!path) return;
+          const idx = this.slides.findIndex((slide) => slide.path === path);
+          if (idx !== -1) this.goToSlide(idx);
+        },
+        handleTouchStart(event) {
+          this.touchStartX = event.changedTouches?.[0]?.clientX ?? null;
+        },
+        handleTouchEnd(event) {
+          if (this.touchStartX === null) return;
+          const dx = (event.changedTouches?.[0]?.clientX ?? this.touchStartX) - this.touchStartX;
+          this.touchStartX = null;
+          if (Math.abs(dx) > 40) {
+            dx < 0 ? this.nextSlide() : this.prevSlide();
+          }
         },
         stockFor(size = this.size, color = this.color) {
           if (!size || !color) return null;
@@ -73,19 +118,22 @@
           this.color = color;
           this.size = null;
           this.quantity = 1;
-          this.imageOk = Boolean(this.selectedImage());
           this.added = false;
+          this.variantNotice = '';
+          const colorImage = this.colors.find((item) => item.name === color)?.image || this.fallbackImage;
+          this.jumpToPath(colorImage);
         },
         chooseSize(size) {
           this.size = size;
           this.quantity = 1;
           this.added = false;
+          this.variantNotice = '';
         },
         resetChoices() {
           this.color = null;
           this.size = null;
           this.quantity = 1;
-          this.imageOk = Boolean(this.fallbackImage);
+          this.goToSlide(0);
           this.added = false;
           this.variantNotice = '';
         },
@@ -98,12 +146,12 @@
         },
         stockText() {
           if (!this.color && !this.size) return 'Pilih warna dan ukuran';
-          if (!this.color || !this.size) return 'Lengkapi pilihan varian';
+          if (!this.color || !this.size) return 'Lengkapi varian';
           const stock = this.stockFor();
           if (stock === null) return @js($product->stock_label);
-          if (stock <= 0 && this.isPreorder) return 'Pre-order (hubungi admin untuk informasi)';
-          if (stock <= 0) return 'Sold Out untuk varian ini';
-          return `${stock} item tersedia`;
+          if (stock <= 0 && this.isPreorder) return 'Pre-order';
+          if (stock <= 0) return 'Sold Out';
+          return `${stock} tersedia`;
         },
         async addToCart() {
           if (!this.canAdd()) return;
@@ -139,23 +187,75 @@
         }
       }"
     >
-      {{-- Left Gallery --}}
+      {{-- Left Slider Gallery --}}
       <div class="border border-mist bg-paper p-2 sm:p-4 lg:sticky lg:top-28">
-        <div class="relative aspect-square overflow-hidden bg-paper sm:aspect-[4/5]">
-          <template x-if="selectedImage()">
+        <div
+          class="relative aspect-square overflow-hidden bg-paper sm:aspect-[4/5]"
+          role="region"
+          aria-roledescription="carousel"
+          aria-label="Galeri foto {{ $product->name }}"
+          tabindex="0"
+          x-on:keydown.left.prevent="prevSlide()"
+          x-on:keydown.right.prevent="nextSlide()"
+          x-on:touchstart.passive="handleTouchStart($event)"
+          x-on:touchend.passive="handleTouchEnd($event)"
+        >
+          <template x-if="currentSlide()">
             <img
-              :src="selectedImageUrl()"
-              :alt="`${@js($product->name)} warna ${color ?? 'utama'}`"
+              :src="currentSlide().url"
+              :alt="currentSlide().label"
               width="1200"
               height="1500"
-              class="absolute inset-0 h-full w-full object-cover transition-opacity duration-300"
+              class="absolute inset-0 h-full w-full object-cover text-transparent transition-opacity duration-200"
               x-show="imageOk"
               x-on:load="imageOk = true"
               x-on:error="imageOk = false"
             >
           </template>
-          <div x-show="!selectedImage() || !imageOk" class="absolute inset-0 grid place-items-center px-4 text-center text-xs text-stone">Foto warna belum tersedia</div>
+          <div x-show="!currentSlide() || !imageOk" class="absolute inset-0 grid place-items-center px-4 text-center text-xs text-stone">Foto produk belum tersedia</div>
+
+          <template x-if="slideCount() > 1">
+            <div>
+              <button
+                type="button"
+                x-on:click="prevSlide()"
+                aria-label="Foto sebelumnya"
+                class="absolute left-3 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-[2px] border border-mist bg-surface/95 text-ink transition-colors hover:border-ink hover:bg-ink hover:text-surface"
+              >
+                <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6" /></svg>
+              </button>
+              <button
+                type="button"
+                x-on:click="nextSlide()"
+                aria-label="Foto berikutnya"
+                class="absolute right-3 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-[2px] border border-mist bg-surface/95 text-ink transition-colors hover:border-ink hover:bg-ink hover:text-surface"
+              >
+                <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
+              </button>
+              <div class="absolute bottom-3 right-3 border border-mist bg-surface/95 px-2.5 py-1 text-[0.68rem] font-semibold text-ink tabular-nums" aria-live="polite">
+                <span x-text="activeSlide + 1"></span> / <span x-text="slideCount()"></span>
+              </div>
+            </div>
+          </template>
         </div>
+
+        <template x-if="slideCount() > 1">
+          <div class="mt-3 flex gap-2 overflow-x-auto pb-1" role="tablist" aria-label="Pilih foto produk">
+            <template x-for="(slide, index) in slides" :key="slide.path">
+              <button
+                type="button"
+                role="tab"
+                :aria-selected="activeSlide === index"
+                :aria-label="`Foto ${index + 1}`"
+                x-on:click="goToSlide(index)"
+                :class="activeSlide === index ? 'border-ink opacity-100' : 'border-mist opacity-65 hover:opacity-100'"
+                class="h-16 w-16 shrink-0 overflow-hidden rounded-[2px] border bg-surface p-0.5 transition"
+              >
+                <img :src="slide.url" :alt="slide.label" width="64" height="64" loading="lazy" class="h-full w-full object-cover text-transparent">
+              </button>
+            </template>
+          </div>
+        </template>
       </div>
 
       {{-- Right Detail & Variant Selector --}}
@@ -232,9 +332,9 @@
           <div class="mt-7 flex items-center justify-between gap-4 border-t border-mist pt-6">
             <span class="text-xs font-semibold uppercase tracking-[0.16em] text-ink">Jumlah</span>
             <div class="inline-grid grid-cols-[2.75rem_3rem_2.75rem] border border-mist bg-surface">
-              <button type="button" class="grid h-11 place-items-center text-base transition-colors hover:bg-paper disabled:opacity-30" :disabled="quantity <= 1" x-on:click="quantity--" aria-label="Kurangi jumlah">&minus;</button>
+              <button type="button" class="grid h-11 place-items-center text-base transition-colors hover:bg-paper disabled:opacity-30" :disabled="quantity <= 1" x-on:click="quantity--; added = false" aria-label="Kurangi jumlah">&minus;</button>
               <span class="grid h-11 place-items-center border-x border-mist text-sm font-semibold tabular-nums" x-text="quantity"></span>
-              <button type="button" class="grid h-11 place-items-center text-base transition-colors hover:bg-paper disabled:opacity-30" :disabled="!canAdd() || quantity >= maxQuantity()" x-on:click="quantity++" aria-label="Tambah jumlah">+</button>
+              <button type="button" class="grid h-11 place-items-center text-base transition-colors hover:bg-paper disabled:opacity-30" :disabled="!canAdd() || quantity >= maxQuantity()" x-on:click="quantity++; added = false" aria-label="Tambah jumlah">+</button>
             </div>
           </div>
 
@@ -243,11 +343,10 @@
             class="btn btn-accent mt-5 w-full py-3.5 disabled:opacity-45"
             :disabled="!canAdd() || adding"
             x-on:click="addToCart()"
-            x-text="adding ? 'Memeriksa varian...' : (!color || !size ? 'Pilih warna dan ukuran' : (!isAvailable() ? (isPreorder ? 'Varian Pre-order, hubungi admin' : 'Varian Sold Out') : (added ? 'Ditambahkan ke keranjang' : 'Tambah ke keranjang')))"
+            x-text="adding ? 'Memeriksa...' : (!color || !size ? 'Pilih warna dan ukuran' : (!isAvailable() ? (isPreorder ? 'Pre-order' : 'Sold Out') : (added ? 'Ditambahkan ke keranjang' : 'Tambah ke keranjang')))"
           >Tambah ke keranjang</button>
           <p x-show="variantNotice" x-cloak x-text="variantNotice" class="mt-3 text-center text-sm font-medium text-accent" role="alert"></p>
         @endunless
-        <p class="mt-4 text-center text-xs leading-5 text-stone">Pilihan warna dan ukuran akan disimpan bersama produk di keranjang.</p>
       </div>
     </div>
   </section>

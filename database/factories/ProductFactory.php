@@ -37,6 +37,7 @@ class ProductFactory extends Factory
             'description' => fake()->sentence(14),
             'material' => 'Cotton',
             'image' => null,
+            'gallery' => [],
             'is_featured' => false,
             'is_active' => true,
             'sort_order' => 0,

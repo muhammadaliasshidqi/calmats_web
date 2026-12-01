@@ -21,7 +21,6 @@ class RecentProducts extends TableWidget
         return $table
             ->query(Product::query()->latest()->limit(5))
             ->heading('Produk terbaru')
-            ->description('Lima produk yang terakhir ditambahkan ke katalog.')
             ->columns([
                 TextColumn::make('name')
                     ->label('Produk')

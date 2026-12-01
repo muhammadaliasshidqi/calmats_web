@@ -94,20 +94,46 @@
         aria-label="Filter produk"
       >
         {{-- Search Product --}}
-        <form method="GET" action="{{ route('shop') }}" x-data="{ timer: null }" class="space-y-2 border-b border-mist pb-6">
+        <form
+          method="GET"
+          action="{{ route('shop') }}"
+          x-data="{
+            timer: null,
+            init() {
+              if (sessionStorage.getItem('calmats-refocus-search') === '1') {
+                sessionStorage.removeItem('calmats-refocus-search');
+                const input = this.$refs.searchInput;
+                if (input) {
+                  input.focus({ preventScroll: true });
+                  const len = input.value.length;
+                  input.setSelectionRange(len, len);
+                }
+              }
+            },
+            submitDebounced() {
+              clearTimeout(this.timer);
+              this.timer = setTimeout(() => {
+                sessionStorage.setItem('calmats-refocus-search', '1');
+                this.$el.requestSubmit();
+              }, 450);
+            }
+          }"
+          class="space-y-2 border-b border-mist pb-6"
+        >
           @foreach ($baseQuery as $key => $val)
-            @continue($key === 'q')
+            @continue($key === 'q' || $key === 'sort')
             <input type="hidden" name="{{ $key }}" value="{{ $val }}">
           @endforeach
-          <label for="catalog-search" class="block text-xs font-medium text-stone">Search Product</label>
+          <label for="catalog-search" class="sr-only">Search Product</label>
           <div class="relative">
             <input
+              x-ref="searchInput"
               id="catalog-search"
               type="search"
               name="q"
               value="{{ $search }}"
               placeholder="Search Product"
-              x-on:input="clearTimeout(timer); timer = setTimeout(() => $el.form.requestSubmit(), 350)"
+              x-on:input="submitDebounced()"
               class="h-11 w-full rounded-[2px] border border-mist bg-surface pl-3.5 pr-9 text-xs text-ink placeholder:text-stone/70 focus:border-accent"
             >
             @if ($search !== '')
@@ -263,17 +289,14 @@
         </div>
 
         @if ($products->isEmpty())
-          <div class="border border-dashed border-mist bg-paper/50 px-6 py-20 text-center mt-8">
-            <p class="font-serif text-3xl italic sm:text-4xl">{{ $hasFilters ? 'Tidak ada produk yang cocok.' : 'Koleksi akan segera hadir.' }}</p>
-            <p class="mx-auto mt-4 max-w-md text-sm leading-6 text-stone">
-              {{ $hasFilters ? 'Coba ubah kata pencarian atau reset filter di samping.' : 'Produk akan tampil di sini setelah koleksi resmi ditambahkan melalui dashboard admin.' }}
-            </p>
+          <div class="mt-8 border border-dashed border-mist bg-paper/50 px-6 py-16 text-center">
+            <p class="font-serif text-2xl italic sm:text-3xl">{{ $hasFilters ? 'Tidak ada produk yang cocok.' : 'Koleksi akan segera hadir.' }}</p>
             @if ($hasFilters)
-              <a href="{{ route('shop') }}" class="link-line mt-6">Reset pencarian</a>
+              <a href="{{ route('shop') }}" class="link-line mt-4">Reset pencarian</a>
             @endif
           </div>
         @else
-          <div id="collection" class="reveal mt-6 grid scroll-mt-24 grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-5 lg:grid-cols-3 lg:gap-x-6 lg:gap-y-10">
+          <div id="collection" class="mt-6 grid scroll-mt-24 grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-5 lg:grid-cols-3 lg:gap-x-6 lg:gap-y-10">
             @foreach ($products as $product)
               <x-product-card :p="$product" />
             @endforeach

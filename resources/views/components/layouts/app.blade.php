@@ -1,4 +1,4 @@
-@props(['showNavbar' => true, 'showFooter' => true])
+@props(['title' => null, 'showNavbar' => true, 'showFooter' => true])
 <!DOCTYPE html>
 <html lang="id">
 <head>

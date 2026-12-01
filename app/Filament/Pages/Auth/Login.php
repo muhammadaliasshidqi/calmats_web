@@ -25,8 +25,7 @@ class Login extends BaseLogin
     public function getSubheading(): string|Htmlable|null
     {
         return new HtmlString(
-            'Gunakan akun admin untuk mengelola katalog, stok, dan publikasi produk. '
-            . '<a href="'.e(url('/')).'" class="font-semibold text-primary-700 hover:underline">Kembali ke website</a>'
+            '<a href="'.e(url('/')).'" class="font-semibold text-primary-700 hover:underline">Kembali ke website</a>'
         );
     }
 

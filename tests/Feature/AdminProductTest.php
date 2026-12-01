@@ -48,7 +48,8 @@ class AdminProductTest extends TestCase
         $this->actingAs(User::factory()->create(['is_admin' => true]))
             ->get("/admin/products/{$product->slug}/edit")
             ->assertOk()
-            ->assertSee('Foto');
+            ->assertSee('Foto')
+            ->assertSee('Galeri foto produk');
     }
 
     public function test_authenticated_user_can_open_admin_dashboard(): void

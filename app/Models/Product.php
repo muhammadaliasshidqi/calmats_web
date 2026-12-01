@@ -14,7 +14,7 @@ class Product extends Model
 
     protected $fillable = [
         'slug', 'name', 'category', 'price', 'compare_at_price', 'stock_label', 'stock_quantity',
-        'sizes', 'colors', 'variant_stock', 'description', 'material', 'image', 'is_featured', 'is_active',
+        'sizes', 'colors', 'variant_stock', 'description', 'material', 'image', 'gallery', 'is_featured', 'is_active',
         'is_preorder', 'published_at', 'sort_order',
     ];
 
@@ -27,6 +27,7 @@ class Product extends Model
             'sizes' => 'array',
             'colors' => 'array',
             'variant_stock' => 'array',
+            'gallery' => 'array',
             'is_featured' => 'boolean',
             'is_active' => 'boolean',
             'is_preorder' => 'boolean',
@@ -38,6 +39,13 @@ class Product extends Model
     protected static function booted(): void
     {
         static::saving(function (Product $product): void {
+            if (blank($product->image) && ! empty($product->gallery)) {
+                $first = collect($product->gallery)->filter()->first();
+                if (filled($first)) {
+                    $product->image = $first;
+                }
+            }
+
             if ($product->is_active && ! $product->published_at) {
                 $product->published_at = now();
             }
@@ -124,6 +132,37 @@ class Product extends Model
         }
 
         return in_array($size, $this->sizes ?? [], true);
+    }
+
+    /**
+     * Ordered, deduplicated list of product slide entries (main, gallery, and color photos).
+     *
+     * @return list<array{path: string, label: string}>
+     */
+    public function gallerySlides(): array
+    {
+        $slides = collect();
+
+        if (filled($this->image)) {
+            $slides->push(['path' => $this->image, 'label' => $this->name]);
+        }
+
+        foreach ($this->gallery ?? [] as $path) {
+            if (filled($path)) {
+                $slides->push(['path' => $path, 'label' => $this->name]);
+            }
+        }
+
+        foreach ($this->colors ?? [] as $color) {
+            if (filled($color['image'] ?? null)) {
+                $slides->push([
+                    'path' => $color['image'],
+                    'label' => $this->name.' - '.($color['name'] ?? 'Warna'),
+                ]);
+            }
+        }
+
+        return $slides->unique('path')->values()->all();
     }
 
     /** @return array<string, string> */

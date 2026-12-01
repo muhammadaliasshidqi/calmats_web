@@ -108,12 +108,12 @@ Alpine.store('cart', {
     const existing = this.items.find((item) => item.slug === product.slug && item.size === size && item.color === color);
 
     if (existing) {
-      existing.quantity = Math.min(existing.quantity + quantity, stockLimit);
+      existing.quantity = Math.min(existing.quantity + quantity, stockLimit, 20);
       existing.stock = product.stock;
       existing.image = product.image;
       existing.price = product.price;
     } else {
-      this.items.push({ ...product, size, color, quantity: Math.min(quantity, stockLimit) });
+      this.items.push({ ...product, size, color, quantity: Math.min(quantity, stockLimit, 20) });
     }
 
     this.persist();
@@ -243,9 +243,11 @@ Alpine.data('cartPage', (whatsappUrl = null, account = {}) => ({
       }),
     });
 
-    if (!response.ok) throw new Error('Validasi keranjang gagal.');
+    const payload = await response.json().catch(() => null);
 
-    return response.json();
+    if (!response.ok) throw new Error(payload?.message ?? 'Validasi keranjang gagal.');
+
+    return payload;
   },
 
   async copyOrder(message) {
@@ -287,8 +289,8 @@ Alpine.data('cartPage', (whatsappUrl = null, account = {}) => ({
         this.handoffNotice = `${validation.messages.join(' ')} Periksa perubahan, lalu lanjutkan kembali.`;
         return;
       }
-    } catch {
-      this.handoffNotice = 'Keranjang belum dapat divalidasi ke server. Coba lagi sebelum membuka WhatsApp.';
+    } catch (error) {
+      this.handoffNotice = error?.message || 'Keranjang belum dapat divalidasi ke server. Coba lagi sebelum membuka WhatsApp.';
       return;
     } finally {
       this.validating = false;
@@ -326,6 +328,13 @@ const io = new IntersectionObserver((entries) => {
       io.unobserve(entry.target);
     }
   });
-}, { threshold: 0.12 });
+}, { threshold: 0.01 });
 
-document.querySelectorAll('.reveal').forEach((element) => io.observe(element));
+document.querySelectorAll('.reveal').forEach((element) => {
+  const rect = element.getBoundingClientRect();
+  if (rect.top < window.innerHeight * 0.95) {
+    element.classList.add('is-in');
+  } else {
+    io.observe(element);
+  }
+});

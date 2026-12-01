@@ -107,4 +107,28 @@ class RequirementsAlignmentTest extends TestCase
             ->assertOk()
             ->assertSee('+6281234567890');
     }
+
+    public function test_pages_render_unique_titles_and_api_in_stock_checks_variants(): void
+    {
+        $this->get('/shop')->assertOk()->assertSee('<title>Catalog, CALMATS</title>', false);
+        $this->get('/about')->assertOk()->assertSee('<title>About, CALMATS</title>', false);
+
+        $ready = Product::factory()->create([
+            'slug' => 'api-ready-tee',
+            'name' => 'API Ready Tee',
+            'stock_quantity' => 0,
+            'variant_stock' => [['color' => 'Black', 'size' => 'M', 'stock' => 4]],
+        ]);
+        $soldOut = Product::factory()->create([
+            'slug' => 'api-soldout-tee',
+            'name' => 'API SoldOut Tee',
+            'stock_quantity' => 5,
+            'variant_stock' => [['color' => 'Black', 'size' => 'M', 'stock' => 0]],
+        ]);
+
+        $this->getJson('/api/products?in_stock=1')
+            ->assertOk()
+            ->assertSee($ready->slug)
+            ->assertDontSee($soldOut->slug);
+    }
 }

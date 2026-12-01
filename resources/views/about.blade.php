@@ -18,13 +18,9 @@
         <x-img class="aspect-[4/5]" src="images/calmats/collection-01/flatlay-02.jpg" alt="Kaus CALMATS Elegance Built dan materi peluncuran koleksi" label="Foto proses CALMATS belum tersedia" />
       </div>
       <div class="lg:col-span-6 lg:px-6">
-        <p class="eyebrow">Our point of view</p>
-        <h2 class="mt-3 font-serif text-4xl tracking-[-0.025em] text-ink sm:text-5xl">Dibuat untuk menemani, bukan mendominasi.</h2>
-        <div class="mt-6 space-y-4 text-sm leading-7 text-stone sm:text-base">
-          <p>Kami menyukai siluet yang memberi ruang, detail yang punya alasan, dan palet yang mudah hidup bersama pemakainya.</p>
-          <p>Setiap rancangan dimulai dari satu pertanyaan sederhana: apakah benda ini tetap terasa tepat ketika tren sudah bergerak pergi?</p>
-        </div>
-        <a href="{{ route('shop') }}" class="btn btn-solid mt-8">Lihat koleksi</a>
+        <h2 class="font-serif text-4xl tracking-[-0.025em] text-ink sm:text-5xl">Dibuat untuk menemani, bukan mendominasi.</h2>
+        <p class="mt-5 text-sm leading-7 text-stone sm:text-base">Siluet yang memberi ruang, detail secukupnya, dan palet yang tetap terasa tepat saat tren bergerak pergi.</p>
+        <a href="{{ route('shop') }}" class="btn btn-solid mt-7">Lihat koleksi</a>
       </div>
     </div>
   </section>

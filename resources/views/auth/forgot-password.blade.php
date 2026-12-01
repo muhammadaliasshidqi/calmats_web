@@ -1,16 +1,14 @@
 <x-auth-shell
   title="Lupa Password"
-  eyebrow="Account recovery"
   heading="Lupa sandi?"
-  description="Masukkan email akunmu. Kami akan mengirimkan tautan untuk membuat kata sandi baru."
-  quote="Take a breath. Your account is still within reach."
+  description="Masukkan email untuk menerima tautan reset."
   :simple="true"
 >
   @if (session('status'))
-    <div class="mt-8 rounded-[1.25rem] border border-green-800/15 bg-green-800/10 px-5 py-4 text-sm text-green-900" role="status">{{ session('status') }}</div>
+    <div class="mt-6 border border-green-800/20 bg-green-800/10 px-4 py-3 text-sm text-green-950" role="status">{{ session('status') }}</div>
   @endif
 
-  <form method="POST" action="{{ route('password.email') }}" class="mt-9 space-y-6">
+  <form method="POST" action="{{ route('password.email') }}" class="mt-7 space-y-5">
     @csrf
     <div>
       <label for="email" class="text-xs font-semibold uppercase tracking-[0.14em]">Email</label>
@@ -20,5 +18,5 @@
     <button type="submit" class="btn btn-solid w-full">Kirim tautan reset</button>
   </form>
 
-  <a href="{{ route('login') }}" class="link-line mt-7 inline-block">Kembali ke login</a>
+  <a href="{{ route('login') }}" class="link-line mt-6">Kembali ke login</a>
 </x-auth-shell>

@@ -62,7 +62,11 @@ class CommunityPostTest extends TestCase
 
         $this->get('/community')
             ->assertOk()
-            ->assertSee('Kiriman yang sudah disetujui.')
+            ->assertDontSee('community-triptych.webp', false)
+            ->assertSee('community/approved.jpg', false)
+            ->assertDontSee('community/pending.jpg', false)
+            ->assertDontSee('Komunitas CALMATS')
+            ->assertDontSee('Kiriman yang sudah disetujui.')
             ->assertDontSee('Kiriman yang masih diperiksa.');
     }
 

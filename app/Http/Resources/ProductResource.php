@@ -35,6 +35,10 @@ class ProductResource extends JsonResource
             'material' => $this->material,
             'description' => $this->description,
             'image' => $this->image ? Storage::disk('public')->url($this->image) : null,
+            'gallery' => collect($this->gallery ?? [])
+                ->filter()
+                ->map(fn (string $path): string => Storage::disk('public')->url($path))
+                ->values(),
             'is_featured' => $this->is_featured,
             'published_at' => $this->published_at,
         ];

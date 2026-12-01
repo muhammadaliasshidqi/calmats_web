@@ -1,12 +1,9 @@
 <x-auth-shell
   title="Register"
-  eyebrow="Join the movement"
   heading="Buat akun"
-  description="Simpan pilihanmu dan lanjutkan pengalaman CALMATS dari perangkat mana pun."
-  quote="A personal space for quiet choices and considered movement."
   :simple="true"
 >
-  <form method="POST" action="{{ route('register.store') }}" class="mt-9 space-y-5">
+  <form method="POST" action="{{ route('register.store') }}" class="mt-8 space-y-5">
     @csrf
     <div>
       <label for="name" class="text-xs font-semibold uppercase tracking-[0.14em]">Nama lengkap</label>
@@ -29,9 +26,9 @@
       </div>
     </div>
     @error('password')<p class="text-sm text-red-700" role="alert">{{ $message }}</p>@enderror
-    <p class="text-sm text-stone">Gunakan minimal 8 karakter. Jangan memakai kata sandi yang sama dengan akun lain.</p>
+    <p class="text-xs text-stone">Minimal 8 karakter.</p>
     <button type="submit" class="btn btn-solid w-full">Buat akun</button>
   </form>
 
-  <p class="mt-7 border-t border-mist pt-6 text-sm text-stone">Sudah memiliki akun? <a href="{{ route('login') }}" class="font-semibold text-accent hover:underline">Login</a></p>
+  <p class="mt-6 border-t border-mist pt-5 text-sm text-stone">Sudah punya akun? <a href="{{ route('login') }}" class="font-semibold text-accent hover:underline">Login</a></p>
 </x-auth-shell>

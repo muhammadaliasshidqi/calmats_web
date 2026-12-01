@@ -11,7 +11,6 @@
       class="h-full w-full object-cover object-center"
     >
     <div class="pointer-events-none absolute inset-0 bg-ink/25" aria-hidden="true"></div>
-    <div class="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-ink/75 via-ink/30 to-transparent" aria-hidden="true"></div>
 
     <div class="absolute inset-0 flex items-center justify-center px-5">
       <a
@@ -20,11 +19,6 @@
       >
         Shop Here
       </a>
-    </div>
-
-    <div class="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-between px-5 py-4 text-[0.65rem] font-medium uppercase tracking-[0.2em] text-paper/85 sm:px-8 lg:px-12">
-      <span>Collection 01</span>
-      <span class="hidden sm:inline">Jakarta, Indonesia</span>
     </div>
   </div>
 </section>

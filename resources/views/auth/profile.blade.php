@@ -1,14 +1,8 @@
 <x-layouts.app title="Profile, CALMATS">
   <section class="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-10 lg:py-16">
-    <header class="grid items-end gap-6 border-b border-mist pb-8 md:grid-cols-12">
-      <div class="md:col-span-8">
-        <p class="eyebrow">Personal space / Account</p>
-        <h1 class="mt-3 font-serif text-5xl tracking-[-0.03em] text-ink sm:text-6xl">Profilmu.</h1>
-        <p class="mt-3 max-w-xl text-sm text-stone">Kelola informasi dasar dan keamanan akun CALMATS dari satu tempat.</p>
-      </div>
-      <div class="md:col-span-4 md:text-right">
-        <p class="text-xs font-semibold uppercase tracking-[0.16em] text-stone">Member sejak {{ auth()->user()->created_at->format('M Y') }}</p>
-      </div>
+    <header class="flex flex-wrap items-end justify-between gap-4 border-b border-mist pb-6">
+      <h1 class="font-serif text-4xl tracking-[-0.03em] text-ink sm:text-5xl">Profilmu.</h1>
+      <p class="text-xs font-semibold uppercase tracking-[0.16em] text-stone">Member sejak {{ auth()->user()->created_at->format('M Y') }}</p>
     </header>
 
     @if (session('status'))
@@ -16,12 +10,10 @@
     @endif
 
     <div class="mt-8 grid gap-7 lg:grid-cols-2">
-      <article class="border border-mist bg-paper p-6 sm:p-9">
-        <p class="eyebrow">Profile information</p>
-        <h2 class="mt-3 font-serif text-3xl text-ink">Identitas akun</h2>
-        <p class="mt-2 text-sm text-stone">Nama ini akan digunakan pada pengalaman pemesanan berikutnya.</p>
+      <article class="border border-mist bg-paper p-6 sm:p-8">
+        <h2 class="font-serif text-3xl text-ink">Identitas akun</h2>
 
-        <form method="POST" action="{{ route('profile.update') }}" class="mt-7 space-y-5">
+        <form method="POST" action="{{ route('profile.update') }}" class="mt-6 space-y-5">
           @csrf
           @method('PATCH')
           <div>
@@ -38,12 +30,10 @@
         </form>
       </article>
 
-      <article class="border border-ink bg-ink p-6 text-surface sm:p-9">
-        <p class="text-xs font-semibold uppercase tracking-[0.18em] text-paper/65">Account security</p>
-        <h2 class="mt-3 font-serif text-3xl">Ubah kata sandi</h2>
-        <p class="mt-2 text-sm text-paper/70">Gunakan kata sandi unik dengan minimal delapan karakter.</p>
+      <article class="border border-ink bg-ink p-6 text-surface sm:p-8">
+        <h2 class="font-serif text-3xl">Ubah kata sandi</h2>
 
-        <form method="POST" action="{{ route('profile.password') }}" class="mt-7 space-y-5">
+        <form method="POST" action="{{ route('profile.password') }}" class="mt-6 space-y-5">
           @csrf
           @method('PUT')
           <div>
@@ -59,6 +49,7 @@
             <label for="new_password_confirmation" class="text-xs font-semibold uppercase tracking-[0.14em]">Ulangi sandi baru</label>
             <input id="new_password_confirmation" name="password_confirmation" type="password" autocomplete="new-password" required class="mt-2 h-11 w-full rounded-[2px] border border-paper/25 bg-paper/10 px-4 text-sm text-paper focus:border-paper/60">
           </div>
+          <p class="text-xs text-paper/65">Minimal 8 karakter.</p>
           @error('password', 'passwordUpdate')<p class="text-sm text-red-300" role="alert">{{ $message }}</p>@enderror
           <button type="submit" class="btn bg-surface text-ink hover:bg-accent hover:text-paper">Perbarui sandi</button>
         </form>

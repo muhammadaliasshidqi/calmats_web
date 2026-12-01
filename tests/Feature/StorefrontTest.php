@@ -44,6 +44,36 @@ class StorefrontTest extends TestCase
             ->assertSee('x-on:click="addToCart()', false);
     }
 
+    public function test_product_detail_renders_slider_for_multiple_gallery_photos(): void
+    {
+        $product = Product::factory()->create([
+            'slug' => 'multi-photo-jacket',
+            'name' => 'Multi Photo Jacket',
+            'image' => null,
+            'gallery' => [
+                'products/gallery/front.jpg',
+                'products/gallery/back.jpg',
+            ],
+            'colors' => [
+                ['name' => 'Hitam', 'hex' => '#191613', 'image' => 'products/colors/hitam.jpg'],
+            ],
+            'variant_stock' => [
+                ['color' => 'Hitam', 'size' => 'M', 'stock' => 5],
+            ],
+        ]);
+
+        $this->assertSame('products/gallery/front.jpg', $product->fresh()->image);
+
+        $this->get('/shop/multi-photo-jacket')
+            ->assertOk()
+            ->assertSee('front.jpg', false)
+            ->assertSee('back.jpg', false)
+            ->assertSee('hitam.jpg', false)
+            ->assertSee('Foto sebelumnya')
+            ->assertSee('Foto berikutnya')
+            ->assertSee('role="tablist"', false);
+    }
+
     public function test_unknown_product_returns_not_found(): void
     {
         $this->get('/shop/produk-tidak-ada')->assertNotFound();

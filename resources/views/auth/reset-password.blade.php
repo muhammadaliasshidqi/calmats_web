@@ -1,12 +1,9 @@
 <x-auth-shell
   title="Reset Password"
-  eyebrow="Create a new password"
   heading="Sandi baru"
-  description="Buat kata sandi baru yang kuat agar akunmu tetap aman."
-  quote="A fresh start, with everything important still close."
   :simple="true"
 >
-  <form method="POST" action="{{ route('password.update') }}" class="mt-9 space-y-5">
+  <form method="POST" action="{{ route('password.update') }}" class="mt-7 space-y-5">
     @csrf
     <input type="hidden" name="token" value="{{ $token }}">
     <div>
@@ -19,7 +16,7 @@
       <input id="password" name="password" type="password" autocomplete="new-password" required class="mt-2 h-11 w-full rounded-[2px] border border-mist bg-surface px-4 text-sm focus:border-accent">
     </div>
     <div>
-      <label for="password_confirmation" class="text-xs font-semibold uppercase tracking-[0.14em]">Ulangi kata sandi baru</label>
+      <label for="password_confirmation" class="text-xs font-semibold uppercase tracking-[0.14em]">Ulangi sandi baru</label>
       <input id="password_confirmation" name="password_confirmation" type="password" autocomplete="new-password" required class="mt-2 h-11 w-full rounded-[2px] border border-mist bg-surface px-4 text-sm focus:border-accent">
     </div>
     @error('password')<p class="text-sm text-red-700" role="alert">{{ $message }}</p>@enderror
