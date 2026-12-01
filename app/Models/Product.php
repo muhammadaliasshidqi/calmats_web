@@ -109,6 +109,23 @@ class Product extends Model
         };
     }
 
+    public function matchesSize(string $size): bool
+    {
+        if ($size === '') {
+            return true;
+        }
+
+        $variants = collect($this->variant_stock ?? []);
+
+        if ($variants->isNotEmpty()) {
+            return $variants->contains(
+                fn (array $variant): bool => ($variant['size'] ?? null) === $size && (int) ($variant['stock'] ?? 0) > 0
+            );
+        }
+
+        return in_array($size, $this->sizes ?? [], true);
+    }
+
     /** @return array<string, string> */
     public static function publicationErrors(array $data): array
     {

@@ -1,4 +1,4 @@
-{{-- Gambar dengan fallback. Jika file belum ada, tampil blok abu-abu berlabel placeholder. --}}
+{{-- Gambar dengan fallback. Jika file belum ada, tampil blok abu-abu hangat berlabel placeholder. --}}
 @props([
   'src' => null,
   'alt' => '',
@@ -11,15 +11,15 @@
     ? '/storage/'.ltrim($src, '/')
     : ($src ? asset($src) : null);
 @endphp
-<div {{ $attributes->merge(['class' => 'relative overflow-hidden rounded-[1.5rem] bg-mist']) }} x-data="{ ok: @js((bool) $src) }">
+<div {{ $attributes->merge(['class' => 'relative overflow-hidden rounded-[2px] bg-paper']) }} x-data="{ ok: @js((bool) $src) }">
   @if ($src)
     <img
       src="{{ $url }}"
       alt="{{ $alt }}"
-      width="1600"
-      height="1000"
+      width="1200"
+      height="1500"
       @if ($priority) fetchpriority="high" @else loading="lazy" @endif
-      class="absolute inset-0 h-full w-full object-cover {{ $imgClass }}"
+      class="absolute inset-0 h-full w-full object-cover text-transparent {{ $imgClass }}"
       x-show="ok"
       x-on:error="ok = false"
     >

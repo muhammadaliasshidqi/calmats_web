@@ -79,6 +79,44 @@ class StorefrontTest extends TestCase
         $this->get('/shop?sort=price_desc')
             ->assertOk()
             ->assertSeeInOrder(['Linen Overshirt', 'Everyday Tee']);
+
+        $this->get('/shop?price=500k_plus')
+            ->assertOk()
+            ->assertSee('Linen Overshirt')
+            ->assertDontSee('Everyday Tee');
+
+        $this->get('/shop?price=under_250k')
+            ->assertOk()
+            ->assertSee('Everyday Tee')
+            ->assertDontSee('Linen Overshirt');
+    }
+
+    public function test_catalog_filters_featured_and_size(): void
+    {
+        Product::factory()->create([
+            'slug' => 'featured-xl-jacket',
+            'name' => 'Featured XL Jacket',
+            'is_featured' => true,
+            'sizes' => ['XL'],
+            'variant_stock' => [['color' => 'Black', 'size' => 'XL', 'stock' => 2]],
+        ]);
+        Product::factory()->create([
+            'slug' => 'regular-s-tee',
+            'name' => 'Regular S Tee',
+            'is_featured' => false,
+            'sizes' => ['S'],
+            'variant_stock' => [['color' => 'Black', 'size' => 'S', 'stock' => 2]],
+        ]);
+
+        $this->get('/shop?featured=1')
+            ->assertOk()
+            ->assertSee('Featured XL Jacket')
+            ->assertDontSee('Regular S Tee');
+
+        $this->get('/shop?size=XL')
+            ->assertOk()
+            ->assertSee('Featured XL Jacket')
+            ->assertDontSee('Regular S Tee');
     }
 
     public function test_catalog_uses_accessible_custom_sort_dropdown(): void

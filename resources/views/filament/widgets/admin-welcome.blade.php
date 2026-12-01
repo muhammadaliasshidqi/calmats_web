@@ -1,22 +1,40 @@
 <x-filament-widgets::widget>
-    <section class="relative overflow-hidden rounded-[1.75rem] bg-[#191613] px-7 py-8 text-white shadow-[0_24px_65px_rgba(25,22,19,.18)] sm:px-10 sm:py-10">
-        <div class="relative z-10 max-w-3xl">
-            <p class="text-[0.65rem] font-semibold uppercase tracking-[0.26em] text-[#d49a9d]">CALMATS / Admin control room</p>
-            <h2 class="mt-5 font-serif text-4xl italic tracking-[-0.04em] sm:text-5xl">Selamat datang, {{ filament()->getUserName(filament()->auth()->user()) }}.</h2>
-            <p class="mt-5 max-w-xl text-sm font-medium leading-6 text-white/80">Kelola produk, stok, foto, publikasi katalog, dan kiriman Community dari dashboard ini.</p>
+    <section class="border border-[#191613] bg-[#191613] px-6 py-7 text-[#fbf9f5] sm:px-10 sm:py-9">
+        <div class="max-w-3xl">
+            <p class="text-[0.68rem] font-semibold uppercase tracking-[0.2em] text-[#d8b9a9]">CALMATS / Admin control room</p>
+            <h2 class="mt-4 font-serif text-3xl font-normal tracking-[-0.025em] sm:text-4xl" style="font-family: 'Newsreader', Georgia, serif;">
+                Selamat datang, {{ filament()->getUserName(filament()->auth()->user()) }}.
+            </h2>
+            <p class="mt-3 max-w-xl text-sm leading-6 text-[#f4f0ea]/80">
+                Kelola produk, stok varian, foto warna, publikasi katalog, dan moderasi Community dari satu tempat.
+            </p>
 
-            <div class="mt-8 flex flex-wrap gap-3">
-                <a href="{{ \App\Filament\Resources\Products\ProductResource::getUrl('create') }}" class="inline-flex items-center gap-2 rounded-full bg-[#7b171c] px-5 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-white transition hover:bg-[#8f2228]">
+            <div class="mt-7 flex flex-wrap gap-3">
+                <a
+                    href="{{ \App\Filament\Resources\Products\ProductResource::getUrl('create') }}"
+                    class="inline-flex min-h-11 items-center gap-2 rounded-[2px] bg-[#7b171c] px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.16em] text-[#f4f0ea] transition-colors hover:bg-[#fbf9f5] hover:text-[#191613]"
+                >
                     <span aria-hidden="true">+</span> Tambah produk
                 </a>
-                <a href="{{ \App\Filament\Resources\Products\ProductResource::getUrl('index') }}" class="inline-flex items-center rounded-full border border-white/25 px-5 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-white transition hover:bg-white hover:text-[#191613]">
+                <a
+                    href="{{ \App\Filament\Resources\Products\ProductResource::getUrl('index') }}"
+                    class="inline-flex min-h-11 items-center rounded-[2px] border border-[#f4f0ea]/30 px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.16em] text-[#fbf9f5] transition-colors hover:border-[#fbf9f5] hover:bg-[#fbf9f5] hover:text-[#191613]"
+                >
                     Kelola katalog
                 </a>
-                <a href="{{ \App\Filament\Resources\CommunityPosts\CommunityPostResource::getUrl('index') }}" class="inline-flex items-center rounded-full border border-white/25 px-5 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-white transition hover:bg-white hover:text-[#191613]">
+                <a
+                    href="{{ \App\Filament\Resources\CommunityPosts\CommunityPostResource::getUrl('index') }}"
+                    class="inline-flex min-h-11 items-center rounded-[2px] border border-[#f4f0ea]/30 px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.16em] text-[#fbf9f5] transition-colors hover:border-[#fbf9f5] hover:bg-[#fbf9f5] hover:text-[#191613]"
+                >
                     Moderasi Community
                 </a>
-                <a href="{{ route('home') }}" target="_blank" rel="noopener" class="inline-flex items-center rounded-full px-5 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-white/80 transition hover:text-white">
-                    Lihat website &nearr;
+                <a
+                    href="{{ route('home') }}"
+                    target="_blank"
+                    rel="noopener"
+                    class="inline-flex min-h-11 items-center px-3 py-2.5 text-xs font-semibold uppercase tracking-[0.16em] text-[#f4f0ea]/85 underline-offset-4 transition-colors hover:text-[#fbf9f5] hover:underline"
+                >
+                    Lihat website
                 </a>
             </div>
         </div>

@@ -224,7 +224,7 @@ Alpine.data('cartPage', (whatsappUrl = null, account = {}) => ({
       this.customer.email ? `Email: ${this.customer.email}` : null,
       `No. WhatsApp: ${this.customer.phone}`,
       `Alamat: ${this.customer.address}`,
-      'Status: permintaan pesanan — menunggu konfirmasi admin CALMATS',
+      'Status: permintaan pesanan, menunggu konfirmasi admin CALMATS',
     ].filter(Boolean).join('\n');
   },
 

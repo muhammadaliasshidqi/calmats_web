@@ -1,4 +1,4 @@
-<x-layouts.app :title="$title.' — CALMATS'">
+<x-layouts.app :title="$title.', CALMATS'">
   <section class="mx-auto grid min-h-[60vh] max-w-3xl place-items-center px-5 text-center">
     <div>
       <h1 class="font-serif text-5xl tracking-tight">{{ $title }}</h1>

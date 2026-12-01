@@ -10,7 +10,7 @@
     @csrf
     <div>
       <label for="email" class="text-xs font-semibold uppercase tracking-[0.14em]">Email</label>
-      <input id="email" name="email" type="email" autocomplete="email" required value="{{ old('email') }}" class="mt-2 w-full border border-mist bg-paper/60 px-4 py-3.5 focus:border-accent">
+      <input id="email" name="email" type="email" autocomplete="email" required value="{{ old('email') }}" class="mt-2 h-11 w-full rounded-[2px] border border-mist bg-surface px-4 text-sm focus:border-accent">
       @error('email')<p class="mt-2 text-sm text-red-700" role="alert">{{ $message }}</p>@enderror
     </div>
     <div>
@@ -18,7 +18,7 @@
         <label for="password" class="text-xs font-semibold uppercase tracking-[0.14em]">Kata sandi</label>
         <a href="{{ route('password.request') }}" class="text-sm font-semibold text-accent hover:underline">Lupa sandi?</a>
       </div>
-      <input id="password" name="password" type="password" autocomplete="current-password" required class="mt-2 w-full border border-mist bg-paper/60 px-4 py-3.5 focus:border-accent">
+      <input id="password" name="password" type="password" autocomplete="current-password" required class="mt-2 h-11 w-full rounded-[2px] border border-mist bg-surface px-4 text-sm focus:border-accent">
       @error('password')<p class="mt-2 text-sm text-red-700" role="alert">{{ $message }}</p>@enderror
     </div>
     <label class="flex items-center gap-3 text-sm text-stone">

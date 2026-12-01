@@ -7,35 +7,28 @@
   'simple' => false,
 ])
 
-<x-layouts.app :title="$title.' — CALMATS'">
+<x-layouts.app :title="$title.', CALMATS'">
   <section @class([
-    'relative mx-auto min-h-[72vh] px-5 py-14 lg:px-10 lg:py-20',
-    'grid max-w-7xl lg:grid-cols-2' => ! $simple,
-    'flex max-w-4xl items-center justify-center overflow-hidden' => $simple,
+    'relative mx-auto min-h-[72vh] px-4 py-14 sm:px-6 lg:px-12 lg:py-20',
+    'grid max-w-6xl lg:grid-cols-2' => ! $simple,
+    'flex max-w-xl items-center justify-center' => $simple,
   ])>
     @unless ($simple)
-      <div class="hidden rounded-[1.75rem] bg-[#191513] shadow-[0_24px_65px_rgba(25,22,19,.18)] lg:block lg:rounded-r-none" aria-hidden="true"></div>
+      <div class="hidden border border-mist border-r-0 bg-ink lg:block" aria-hidden="true"></div>
     @endunless
 
     <div @class([
-      'relative flex items-center justify-center overflow-hidden rounded-[1.75rem] border p-7 shadow-[0_18px_50px_rgba(40,31,25,.07)] sm:p-12',
-      'border-mist bg-white/35 lg:rounded-l-none' => ! $simple,
-      'z-10 w-full max-w-xl border-accent/15 bg-[#fffaf7]/95 shadow-[0_26px_80px_rgba(78,20,25,.12)]' => $simple,
+      'w-full border border-mist bg-paper p-7 sm:p-11',
     ])>
-      @if ($simple)
-        <div class="absolute inset-x-0 top-0 h-2 bg-gradient-to-r from-ink via-accent to-[#d8b9a9]" aria-hidden="true"></div>
-      @endif
-      <div class="w-full max-w-md">
-        <a href="{{ route('home') }}" class="mb-8 inline-flex items-center gap-3 transition-colors hover:text-accent" aria-label="CALMATS, kembali ke Home">
-          <img src="{{ asset('images/Logo.png') }}" alt="" class="h-14 w-14 object-contain" width="56" height="56">
-          <span class="font-serif text-2xl tracking-[-0.03em]">CALMATS</span>
-        </a>
-        <p class="eyebrow">{{ $eyebrow }}</p>
-        <h1 class="mt-4 font-serif text-5xl tracking-tight">{{ $heading }}</h1>
-        <p class="mt-4 text-sm text-stone">{{ $description }}</p>
+      <a href="{{ route('home') }}" class="mb-8 inline-flex items-center gap-3 transition-colors hover:text-accent" aria-label="CALMATS, kembali ke Home">
+        <img src="{{ asset('images/Logo.png') }}" alt="" class="h-10 w-10 object-contain" width="40" height="40">
+        <span class="font-serif text-2xl tracking-[-0.03em]">Calmats</span>
+      </a>
+      <p class="eyebrow">{{ $eyebrow }}</p>
+      <h1 class="mt-3 font-serif text-4xl tracking-[-0.025em] text-ink sm:text-5xl">{{ $heading }}</h1>
+      <p class="mt-3 text-sm text-stone">{{ $description }}</p>
 
-        {{ $slot }}
-      </div>
+      {{ $slot }}
     </div>
   </section>
 </x-layouts.app>

@@ -22,6 +22,13 @@ Route::get('/shop', function (Request $request) {
     $availability = $request->string('availability')->toString();
     $allowedAvailability = ['ready', 'preorder', 'sold_out'];
     $availability = in_array($availability, $allowedAvailability, true) ? $availability : '';
+    $featuredOnly = $request->boolean('featured');
+    $priceRange = $request->string('price')->toString();
+    $allowedPriceRanges = ['under_250k', '250k_500k', '500k_plus'];
+    $priceRange = in_array($priceRange, $allowedPriceRanges, true) ? $priceRange : '';
+    $selectedSize = strtoupper($request->string('size')->toString());
+    $allowedSizes = ['S', 'M', 'L', 'XL', 'XXL', 'XXXL'];
+    $selectedSize = in_array($selectedSize, $allowedSizes, true) ? $selectedSize : '';
     $sort = $request->string('sort')->toString();
     $allowedSorts = ['latest', 'oldest', 'price_asc', 'price_desc'];
     $sort = in_array($sort, $allowedSorts, true) ? $sort : 'latest';
@@ -34,10 +41,21 @@ Route::get('/shop', function (Request $request) {
         $query->where('category', $category);
     }
 
+    if ($featuredOnly) {
+        $query->where('is_featured', true);
+    }
+
     if ($search !== '') {
         $term = '%'.addcslashes($search, '%_\\').'%';
         $query->where('name', 'like', $term);
     }
+
+    match ($priceRange) {
+        'under_250k' => $query->where('price', '<', 250000),
+        '250k_500k' => $query->whereBetween('price', [250000, 500000]),
+        '500k_plus' => $query->where('price', '>', 500000),
+        default => null,
+    };
 
     match ($sort) {
         'oldest' => $query->orderBy('published_at')->orderBy('id'),
@@ -49,6 +67,9 @@ Route::get('/shop', function (Request $request) {
     $matchingProducts = $query->get()
         ->when($availability !== '', fn ($products) => $products
             ->filter(fn (Product $product): bool => $product->matchesAvailability($availability))
+            ->values())
+        ->when($selectedSize !== '', fn ($products) => $products
+            ->filter(fn (Product $product): bool => $product->matchesSize($selectedSize))
             ->values());
     $totalProducts = $matchingProducts->count();
     $products = $search !== '' ? $matchingProducts : $matchingProducts->take($limit);
@@ -57,7 +78,10 @@ Route::get('/shop', function (Request $request) {
         'products' => $products,
         'categories' => Product::query()->published()->orderBy('category')->distinct()->pluck('category'),
         'activeCategory' => $category,
+        'featuredOnly' => $featuredOnly,
         'availability' => $availability,
+        'priceRange' => $priceRange,
+        'selectedSize' => $selectedSize,
         'search' => $search,
         'sort' => $sort,
         'limit' => $limit,

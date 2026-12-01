@@ -1,28 +1,30 @@
-<section class="px-3 pt-3 sm:px-5 sm:pt-5 lg:px-8">
-  <div class="hero-editorial relative mx-auto flex min-h-[560px] max-w-[1440px] overflow-hidden bg-[#191513] text-paper sm:min-h-[650px] lg:min-h-[720px]">
-    <div class="relative z-10 flex w-full flex-col justify-between px-7 py-10 sm:px-12 sm:py-14 lg:px-20 lg:py-16">
-      <div class="flex items-center justify-between gap-6 text-[0.62rem] font-semibold uppercase tracking-[0.26em] text-paper/55">
-        <span>Collection 01 / 2026</span>
-        <span class="hidden sm:inline">Calmats Atelier</span>
-      </div>
+<section class="relative w-full overflow-hidden bg-[#191613]">
+  <h1 class="sr-only">CALMATS, Koleksi Streetwear Minimalis Indonesia</h1>
 
-      <div class="max-w-5xl py-16 sm:py-20">
-        <p class="text-[0.65rem] font-semibold uppercase tracking-[0.3em] text-[#d8a2a5]">Indonesian streetwear personality</p>
-        <h1 class="mt-7 font-serif text-6xl leading-[0.86] tracking-[-0.055em] sm:text-8xl lg:text-[8.5rem]">
-          Quiet form.<br><em class="text-[#d8b9a9]">Loud intent.</em>
-        </h1>
-        <p class="mt-8 max-w-xl text-sm leading-7 text-paper/65 sm:text-base">Dibangun untuk mereka yang tidak perlu menjadi paling bising untuk meninggalkan kesan.</p>
-        <div class="mt-9 flex flex-wrap gap-3">
-          <a href="{{ route('shop') }}" class="btn bg-paper text-ink hover:bg-accent hover:text-paper">View collection</a>
-          <a href="{{ route('about') }}" class="btn border border-paper/25 text-paper hover:border-paper hover:bg-paper/10">Our story</a>
-        </div>
-      </div>
+  <div class="relative h-[calc(100dvh-56px)] min-h-[500px] max-h-[820px] w-full lg:h-[calc(100dvh-86px)]">
+    <img
+      src="{{ asset('images/calmats/hero-prototype.webp') }}"
+      alt="Koleksi denim CALMATS dikenakan dalam potret editorial"
+      width="1747"
+      height="1168"
+      fetchpriority="high"
+      class="h-full w-full object-cover object-center"
+    >
+    <div class="pointer-events-none absolute inset-0 bg-ink/25" aria-hidden="true"></div>
+    <div class="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-ink/75 via-ink/30 to-transparent" aria-hidden="true"></div>
 
-      <div class="flex flex-wrap items-center gap-x-6 gap-y-3 text-[0.6rem] font-semibold uppercase tracking-[0.24em] text-paper/50">
-        <span>Designed in Indonesia</span>
-        <span class="text-accent">/</span>
-        <span>Built for everyday movement</span>
-      </div>
+    <div class="absolute inset-0 flex items-center justify-center px-5">
+      <a
+        href="{{ route('shop') }}"
+        class="btn min-h-11 bg-ink px-8 text-surface transition-colors duration-200 hover:bg-accent hover:text-paper"
+      >
+        Shop Here
+      </a>
+    </div>
+
+    <div class="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-between px-5 py-4 text-[0.65rem] font-medium uppercase tracking-[0.2em] text-paper/85 sm:px-8 lg:px-12">
+      <span>Collection 01</span>
+      <span class="hidden sm:inline">Jakarta, Indonesia</span>
     </div>
   </div>
 </section>
