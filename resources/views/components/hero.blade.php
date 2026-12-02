@@ -12,10 +12,10 @@
     >
     <div class="pointer-events-none absolute inset-0 bg-ink/25" aria-hidden="true"></div>
 
-    <div class="absolute inset-0 flex items-center justify-center px-5">
+    <div class="absolute inset-0 flex items-end justify-center px-5 pb-24 sm:pb-28 lg:items-center lg:justify-start lg:pb-0 lg:pl-[64%]">
       <a
         href="{{ route('shop') }}"
-        class="btn min-h-11 bg-ink px-8 text-surface transition-colors duration-200 hover:bg-accent hover:text-paper"
+        class="btn min-h-11 border border-paper/30 bg-ink/90 px-8 text-surface transition-colors duration-200 hover:border-accent hover:bg-accent hover:text-paper"
       >
         Shop Here
       </a>
