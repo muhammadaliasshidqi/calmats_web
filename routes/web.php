@@ -46,8 +46,8 @@ Route::get('/shop', function (Request $request) {
     }
 
     if ($search !== '') {
-        $term = '%'.addcslashes($search, '%_\\').'%';
-        $query->where('name', 'like', $term);
+        $term = '%'.strtr($search, ['!' => '!!', '%' => '!%', '_' => '!_']).'%';
+        $query->whereRaw("LOWER(name) LIKE LOWER(?) ESCAPE '!'", [$term]);
     }
 
     match ($priceRange) {
@@ -64,15 +64,26 @@ Route::get('/shop', function (Request $request) {
         default => $query->orderByDesc('published_at')->orderBy('id'),
     };
 
-    $matchingProducts = $query->get()
-        ->when($availability !== '', fn ($products) => $products
-            ->filter(fn (Product $product): bool => $product->matchesAvailability($availability))
-            ->values())
-        ->when($selectedSize !== '', fn ($products) => $products
-            ->filter(fn (Product $product): bool => $product->matchesSize($selectedSize))
-            ->values());
-    $totalProducts = $matchingProducts->count();
-    $products = $search !== '' ? $matchingProducts : $matchingProducts->take($limit);
+    // shortcut: JSON variants require a full scan here, normalize variants if catalog growth makes it costly.
+    if ($availability !== '' || $selectedSize !== '') {
+        $products = collect();
+        $totalProducts = 0;
+
+        foreach ($query->cursor() as $product) {
+            if (($availability !== '' && ! $product->matchesAvailability($availability))
+                || ($selectedSize !== '' && ! $product->matchesSize($selectedSize))) {
+                continue;
+            }
+
+            $totalProducts++;
+            if ($products->count() < $limit) {
+                $products->push($product);
+            }
+        }
+    } else {
+        $totalProducts = (clone $query)->count();
+        $products = (clone $query)->limit($limit)->get();
+    }
 
     return view('shop.index', [
         'products' => $products,

@@ -16,12 +16,12 @@ class ProductController extends Controller
         $query = Product::query()->published();
 
         if (! empty($v['q'])) {
-            $term = '%'.addcslashes($v['q'], '%_\\').'%';
+            $term = '%'.strtr($v['q'], ['!' => '!!', '%' => '!%', '_' => '!_']).'%';
             $query->where(fn ($q) => $q
-                ->where('name', 'like', $term)
-                ->orWhere('category', 'like', $term)
-                ->orWhere('material', 'like', $term)
-                ->orWhere('description', 'like', $term));
+                ->whereRaw("LOWER(name) LIKE LOWER(?) ESCAPE '!'", [$term])
+                ->orWhereRaw("LOWER(category) LIKE LOWER(?) ESCAPE '!'", [$term])
+                ->orWhereRaw("LOWER(material) LIKE LOWER(?) ESCAPE '!'", [$term])
+                ->orWhereRaw("LOWER(description) LIKE LOWER(?) ESCAPE '!'", [$term]));
         }
 
         if (! empty($v['category'])) {
@@ -51,14 +51,27 @@ class ProductController extends Controller
         $perPage = (int) ($v['per_page'] ?? 12);
 
         if ($request->boolean('in_stock')) {
+            // shortcut: JSON variants require a full scan here, normalize variants if catalog growth makes it costly.
             $page = max(1, (int) ($v['page'] ?? 1));
-            $ready = $query->get()
-                ->filter(fn (Product $product): bool => $product->hasReadyStock())
-                ->values();
+            $offset = ($page - 1) * $perPage;
+            $items = [];
+            $total = 0;
+
+            foreach ($query->cursor() as $product) {
+                if (! $product->hasReadyStock()) {
+                    continue;
+                }
+
+                if ($total >= $offset && count($items) < $perPage) {
+                    $items[] = $product;
+                }
+
+                $total++;
+            }
 
             $paginator = new LengthAwarePaginator(
-                $ready->forPage($page, $perPage)->values(),
-                $ready->count(),
+                $items,
+                $total,
                 $perPage,
                 $page,
                 ['path' => $request->url(), 'query' => $request->query()]

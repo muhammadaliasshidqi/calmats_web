@@ -123,7 +123,7 @@ php artisan storage:link
 ## Struktur penting
 
 ```
-routes/web.php                              -> daftar route (home + placeholder)
+routes/web.php                              -> daftar route storefront dan akun
 resources/css/app.css                       -> warna, font, dan style dasar (Tailwind v4 @theme)
 resources/js/app.js                         -> Alpine.js, store cart, animasi reveal
 resources/views/home.blade.php              -> susunan halaman utama

@@ -10,13 +10,13 @@ class UserSeeder extends Seeder
 {
     public function run(): void
     {
-        // Admin: dibuat di semua environment. Password dari .env.
-        $this->upsert(
-            'admin@calmats.test',
-            'Admin Calmats',
-            env('SEED_ADMIN_PASSWORD', 'password'),
-            true
-        );
+        $adminPassword = env('SEED_ADMIN_PASSWORD');
+
+        if (filled($adminPassword)) {
+            $this->upsert('admin@calmats.test', 'Admin Calmats', $adminPassword, true);
+        } elseif (! app()->environment('production')) {
+            $this->upsert('admin@calmats.test', 'Admin Calmats', 'password', true);
+        }
 
         // Member demo: hanya di luar production.
         if (! app()->environment('production')) {

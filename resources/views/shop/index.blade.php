@@ -302,7 +302,7 @@
             @endforeach
           </div>
 
-          @if ($search === '' && $products->count() < $totalProducts)
+          @if ($products->count() < $totalProducts)
             <div class="mt-14 text-center">
               <a
                 href="{{ route('shop', [...$baseQuery, 'limit' => $limit + 6]) }}"
